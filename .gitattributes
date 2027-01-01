@@ -1,0 +1,5 @@
+* text=auto eol=lf
+paper/** -text
+verification/** -text
+*.pdf binary
+*.zip binary

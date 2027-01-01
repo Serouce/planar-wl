@@ -1,0 +1,507 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=30mm,top=27mm,bottom=29mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,tikz,microtype}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Two rounds of geometric color refinement determine every finite planar point set},
+ pdfauthor={Said Katiyev},colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
+\makeatletter
+\renewcommand{\figurename}{Fig.}
+\long\def\@makecaption#1#2{\vskip\abovecaptionskip
+  \begingroup\small\noindent\textbf{#1}\quad #2\par\endgroup
+  \vskip\belowcaptionskip}
+\makeatother
+\pagestyle{myheadings}
+\markright{\small\itshape Two rounds of geometric color refinement}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{14pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.91}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\textfraction}{.08}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\HH}[1]{\{\!\{#1\}\!\}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\PDD}{\operatorname{PDD}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\doi}[1]{\par\nopagebreak\noindent\href{https://doi.org/#1}{\nolinkurl{https://doi.org/#1}}}
+\begin{document}
+\makeatletter
+\def\ps@preprint{%
+  \ps@plain
+  \def\@oddfoot{\rlap{\small\href{https://doi.org/10.5281/zenodo.25872148}{DOI\enspace 10.5281/zenodo.25872148}}\hfil\thepage\hfil}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\thispagestyle{preprint}
+\begin{center}
+{\LARGE\bfseries Two rounds of geometric color refinement\\[4pt]
+determine every finite planar point set\par}
+\vspace{13pt}
+{\normalsize Said Katiyev\par}
+\vspace{4pt}
+{\small Independent researcher\\[2pt]
+Correspondence\quad \href{mailto:ssaidkatiev@gmail.com}{\nolinkurl{ssaidkatiev@gmail.com}}
+\qquad ORCID\quad \href{https://orcid.org/0009-0002-5352-0993}{0009-0002-5352-0993}\par}
+\end{center}
+\vspace{4pt}
+\begin{abstract}
+For each point in a finite planar set, form a sorted row of distances to all points, including the point itself. Choose an anchor distinct from the centroid and mark the distance to it in every row. We prove that the multiset of marked rows determines the set and its anchor up to isometry. Equivalently, under one-dimensional Weisfeiler--Leman refinement of the complete distance graph, the second-round color of any noncentral point suffices. Projection onto the line through the centroid and the anchor leaves a choice between two mirror positions for each point off the line. We resolve these choices using a geometric lemma about longest segments between two finite sets in opposite open half-planes. The proof yields a reconstruction algorithm over the binary field. Two noncongruent ten-point subsets of the triangular lattice have the same multiset of unmarked rows. This construction extends to every larger size, proving that two rounds are optimal for each size from ten onwards. We compute the exact distance between the second-round outputs of the ten-point sets. Lean verifies the existence of the counterexample and the distance-preserving bijections in both reconstruction results.
+\end{abstract}
+
+\noindent\textbf{Keywords}\quad Distance geometry, pointwise distance distributions, color refinement, geometric reconstruction, finite point sets\\[3pt]
+\textbf{Mathematics Subject Classification (2020)}\quad 52C35, 51K05, 68R10
+
+\section{Introduction}\label{sec:intro}
+
+A distance matrix determines its points up to isometry. Sorting each row independently discards the column labels. If we mark the entries of a single column before sorting, can we still reconstruct the set?
+
+Widdowson and Kurlin~\cite{WK} ask whether the unmarked rows already suffice in the plane. We refer to Conjecture~5.2 on p.~14 of \href{https://arxiv.org/pdf/2108.04798v4\#page=14}{arXiv:2108.04798v4}. Their Theorem~5.1 assumes distinct interpoint distances. Distinct \emph{rows} alone do not suffice. We derive this fact from an earlier 54-point construction of Domina and Ceriotti~\cite{DC} in Section~\ref{sec:prior}. Our triangular-lattice construction gives ten points with integral squared distances and extends to every larger size.
+
+Delle Rose et al.~\cite[Theorem~2.1 and Sec.~6]{DR} prove that three rounds of $(d-1)$-dimensional Weisfeiler--Leman refinement suffice in $\R^d$ and ask whether fewer rounds suffice. Their planar proof uses the third-round color of one noncentral point. Hordan et al.~\cite[Theorem~2]{Hordan} prove a global two-round result for clouds in $\R^3$ with pairwise distinct distance rows. In the plane we show that the second-round color of any noncentral point suffices even when rows repeat. Each neighbor's full row helps resolve the reflection ambiguity.
+
+The geometric lemma also gives the rank of the binary system in Section~\ref{sec:binary}. Section~\ref{sec:stable} proves a sharp stability bound, shows why a Lipschitz inverse fails and computes the separation of the ten-point sets.
+
+\clearpage
+\section{Distance rows and the main results}\label{sec:statement}
+
+Let $X\subset\R^2$ be a finite set of $m$ distinct points. Write $d(x,z)=\norm{x-z}$ and use double braces for multisets. Congruence allows all Euclidean isometries, including reflections. We take the initial color to be constant and update by
+\begin{equation}\label{eq:update}
+ c^X_{t+1}(x)=\bigl(c^X_t(x),\,\HH{(d(x,z),c^X_t(z)):z\in X}\bigr).
+\end{equation}
+The term $z=x$ contributes a zero distance. This is the vertex case of the distance update in~\cite[Sec.~2]{DR}. Omitting constant entries gives the first two colors
+\begin{equation}\label{eq:colors}
+\begin{aligned}
+ R_X(x)&=\HH{d(x,z):z\in X},\\
+ C_X(a)&=\bigl(R_X(a),\,\HH{(d(a,x),R_X(x)):x\in X}\bigr).
+\end{aligned}
+\end{equation}
+No hashing or rounding is involved. A comparison at round $t$ uses the multiset of colors of all vertices. Equal output multisets have the same cardinality.
+
+For $m\ge 2$, delete the unique zero in each $R_X(x)$, sort, and give each distinct resulting row of multiplicity $r$ weight $r/m$. This is the pointwise distance distribution $\PDD(X;m-1)$ of~\cite{WK}. For fixed $m$, one recovers the multiset of first colors by multiplying each weight by $m$ and reinstating the zeros. The second component of $C_X(a)$ has a row interpretation. In each sorted row, mark the first occurrence of the distance to $a$. By symmetry, the marked value is the first entry of the corresponding pair in~\eqref{eq:colors}. Choosing its first occurrence makes the mark unambiguous even when distances repeat. The sole mark at distance zero identifies the row of $a$ itself.
+
+\begin{theorem}[Two rounds and one distinguished point]\label{thm:main}
+Let $X,Y$ be finite subsets of $\R^2$.
+\begin{enumerate}
+\item[(i)] For $a\in X$ and $b\in Y$, suppose $a\ne\overline X$, where $\overline X=m^{-1}\sum_{x\in X}x$. Then $C_X(a)=C_Y(b)$ if and only if an isometry of the plane takes $X$ onto $Y$ and $a$ to $b$.
+\item[(ii)] The multisets $\HH{C_X(x):x\in X}$ and $\HH{C_Y(y):y\in Y}$ agree if and only if $X$ and $Y$ are congruent.
+\item[(iii)] For every $m\ge10$ there are noncongruent $m$-point sets with equal multisets of first colors. At $m=10$ the rows can all be distinct and all squared distances integral.
+\end{enumerate}
+\end{theorem}
+
+Thus for each $m\ge10$ the worst case requires exactly two rounds. The construction below also shows why part~\textup{(i)} excludes a central anchor. This argument does not determine the minimum size of a counterexample.
+
+Any distance-preserving bijection between finite planar sets extends to a plane isometry (see also~\cite[Lemma~4.3]{DR}). For nonempty sets, translate a matched pair to the origin. Pairwise distances determine the Gram matrix by polarization. Equal Gram matrices ensure that any linear relation among the first vectors has an image of squared norm zero, so the correspondence extends linearly to an isometry of the spans. Extending orthonormal bases yields an orthogonal map of the plane. Undoing the translations proves the assertion, including the collinear case.
+
+In the terminology of V.~A.~Kurlin, \href{https://arxiv.org/pdf/2303.14161v2\#page=15}{arXiv:2303.14161v2}, Definition~2.4 and Conjecture~3.4, the order-one simplexwise distance distribution is the full PDD. Part~\textup{(iii)} therefore excludes every triple $(m,2,1)$ with $m\ge10$ from the proposed classification of complete invariants.
+
+\clearpage
+\section{The obstruction in the first round}\label{sec:example}
+
+\subsection{Ten points on a triangular lattice}
+
+In the basis $(1,0),(1/2,\sqrt3/2)$ the squared length of a displacement $(u,v)$ is $Q(u,v)=u^2+uv+v^2$. Each entry in Table~\ref{tab:rows} follows by subtracting coefficient pairs and applying $Q$.
+
+\begin{table}[htbp]
+\centering
+\caption{Two ten-point sets with matching distance rows. The last column lists the squared distances from either point in each pair to the other nine points of its set}\label{tab:rows}
+\smallskip
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}rcc l@{}}
+\toprule
+$i$ & $X_i$ & $Y_i$ & Common row of squared distances\\
+\midrule
+0 &$(1,-2)$ & $(1,-2)$ & $1,3,4,4,9,9,12,13,21 $ \\
+1 &$(1,1)$ & $(1,1)$ & $1,3,7,7,7,9,9,12,21 $ \\
+2 &$(-2,1)$ & $(-2,1)$ & $1,1,3,7,9,9,12,13,21 $ \\
+3 &$(3,0)$ & $(-3,0)$ & $3,4,7,12,16,19,21,27,27 $ \\
+4 &$(-3,3)$ & $(3,-3)$ & $1,3,7,12,13,21,25,27,27 $ \\
+5 &$(0,-3)$ & $(0,3)$ & $3,7,7,12,13,19,21,27,27 $ \\
+6 &$(1,0)$ & $(-1,0)$ & $1,3,4,4,4,7,7,13,13 $ \\
+7 &$(-1,0)$ & $(1,0)$ & $1,3,4,4,7,7,7,7,16 $ \\
+8 &$(-2,2)$ & $(2,-2)$ & $1,1,3,7,7,13,16,19,19 $ \\
+9 &$(2,-2)$ & $(-2,2)$ & $1,3,7,7,7,7,13,16,25 $ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Taking square roots preserves multiplicity and order. Each row occurs exactly once and therefore has weight $1/10$ on both sides. Any isometry would have to send $X_i$ to $Y_i$ for every $i$. Yet
+\begin{equation}\label{eq:forced}
+ \norm{X_1-X_3}^2=Q(-2,1)=3,\qquad
+ \norm{Y_1-Y_3}^2=Q(4,1)=21.
+\end{equation}
+This disproves Conjecture~5.2 in the version cited in Section~\ref{sec:intro}. The second round distinguishes the sets. At anchor $1$, the row of point $3$ is paired with $\sqrt3$ in $X$ and with $\sqrt{21}$ in $Y$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[pt/.style={circle,draw=black,line width=.65pt,fill=white,inner sep=0pt,
+minimum size=4.9mm,font=\sffamily\small}]
+\begin{scope}[xshift=0cm]
+ \begin{scope}[x={(.79cm,0cm)},y={(.395cm,.684160069cm)}]
+  \coordinate (p0) at (1,-2);
+  \coordinate (p1) at (1,1);
+  \coordinate (p2) at (-2,1);
+  \coordinate (p3) at (3,0);
+  \coordinate (p4) at (-3,3);
+  \coordinate (p5) at (0,-3);
+  \coordinate (p6) at (1,0);
+  \coordinate (p7) at (-1,0);
+  \coordinate (p8) at (-2,2);
+  \coordinate (p9) at (2,-2);
+  \draw[line width=1.05pt] (p0) -- (p9);
+  \draw[line width=1.05pt] (p1) -- (p6);
+  \draw[line width=1.05pt] (p2) -- (p7);
+  \draw[line width=1.05pt] (p2) -- (p8);
+  \draw[line width=1.05pt] (p4) -- (p8);
+  \draw[densely dashed,line width=.85pt] (p1) -- (p3);
+  \foreach \i in {0,2,4,5,6,7,8,9} \node[pt] at (p\i) {\i};
+  \foreach \i in {1,3} \node[pt,fill=black,text=white] at (p\i) {\i};
+ \end{scope}
+ \node[font=\small] at (0,-2.62) {$X$ \quad $d^2(1,3)=3$};
+\end{scope}
+\begin{scope}[xshift=7.1cm]
+ \begin{scope}[x={(.79cm,0cm)},y={(.395cm,.684160069cm)}]
+  \coordinate (p0) at (1,-2);
+  \coordinate (p1) at (1,1);
+  \coordinate (p2) at (-2,1);
+  \coordinate (p3) at (-3,0);
+  \coordinate (p4) at (3,-3);
+  \coordinate (p5) at (0,3);
+  \coordinate (p6) at (-1,0);
+  \coordinate (p7) at (1,0);
+  \coordinate (p8) at (2,-2);
+  \coordinate (p9) at (-2,2);
+  \draw[line width=1.05pt] (p0) -- (p8);
+  \draw[line width=1.05pt] (p1) -- (p7);
+  \draw[line width=1.05pt] (p2) -- (p6);
+  \draw[line width=1.05pt] (p2) -- (p9);
+  \draw[line width=1.05pt] (p4) -- (p8);
+  \draw[densely dashed,line width=.85pt] (p1) -- (p3);
+  \foreach \i in {0,2,4,5,6,7,8,9} \node[pt] at (p\i) {\i};
+  \foreach \i in {1,3} \node[pt,fill=black,text=white] at (p\i) {\i};
+ \end{scope}
+ \node[font=\small] at (0,-2.62) {$Y$ \quad $d^2(1,3)=21$};
+\end{scope}
+\end{tikzpicture}
+\caption{Equal rows carry equal indices in the two sets of Table~\ref{tab:rows}. Solid edges have unit length. The dashed segments join the highlighted vertices 1 and 3 and have different lengths}\label{fig:sets}
+\end{figure}
+
+The unit edges in Fig.~\ref{fig:sets} also rule out congruence. The path $7,2,8,4$ is a unit-distance component of $X$. Every such component of $Y$ has at most three vertices.
+
+\subsection{Counterexamples for every size from ten onwards}\label{sec:family}
+
+Write
+\[
+ E=\{(1,-2),(1,1),(-2,1)\},\qquad F=\{f_0,f_1,f_2\},
+\]
+where $f_0=(1,0)$, $f_1=(-1,1)$ and $f_2=(0,-1)$. The equilateral triangles $E$ and $F$ have center $0$ and radii $\sqrt3$ and $1$. Given $m\ge10$, write $m=10+2k+\epsilon$ with $\epsilon\in\{0,1\}$. Set
+\[
+ D=\{\pm f_0,\pm 2f_1\}\ \cup\
+ \{\pm r f_0:4\le r\le k+3,\ r\in\Z\}.
+\]
+Add the origin to $D$ if $\epsilon=1$. Let $X=E\cup 3F\cup D$ and $Y=E\cup(-3F)\cup D$. At $m=10$ this gives Table~\ref{tab:rows}.
+
+Match each $e\in E$ to itself and each $z\in 3F\cup D$ to $-z$. Within either part all distances are preserved. For fixed $f_i$ the Euclidean dot products $e\cdot f_i$ over $e\in E$ are $-3/2,0,3/2$. The same holds with $e$ fixed and $i$ varying. Thus the squared distances from $r f_i$ to $E$ are $r^2+3-2rt$ for $t\in\{-3/2,0,3/2\}$, a multiset unchanged when $r$ changes sign. Conversely, each $e$ has equal distance multisets to $3F$ and $-3F$, and $D$ is unchanged.
+
+Every congruence must preserve the common centroid $0$. The points of radii one and two form exactly the pairs $\{\pm f_0\}$ and $\{\pm 2f_1\}$. An orthogonal map preserving both pairs acts by a sign on each of two independent directions. Since $\langle f_0,f_1\rangle=-1/2$, the signs must agree. The identity fixes $3F$, and central inversion sends $E$ to $-E\ne E$. This proves Theorem~\ref{thm:main}\textup{(iii)}.
+
+The matching preserves every radius. When $\epsilon=1$, the origins have the same second-round color, so a central anchor need not suffice. Truncating each row to its first $j$ nonzero entries and combining the weights of identical prefixes preserves equality. Thus $\PDD(\,\cdot\,;j)$ is incomplete for every $m\ge10$ and $1\le j<m$.
+
+\subsection{An earlier circular construction}\label{sec:prior}
+
+Domina and Ceriotti~\cite{DC} studied counts of subconfigurations. We derive the row properties of the first pair in Fig.~S1 of \href{https://arxiv.org/pdf/2607.26984v1\#page=14}{arXiv:2607.26984v1}, using their indexing in (S7)--(S8).
+
+Identify the vertices of a regular $154$-gon with $\Z/154\Z$. For $S=\{0,1,3\}$ let
+\[
+ A=\{t:t\text{ even},\ t\bmod 7\in S\},\qquad
+ B=\{t:t\text{ odd},\ t\bmod 11\in S\}.
+\]
+The sets are $A\cup B$ and $(-A)\cup B$, each with $33+21=54$ vertices. Match a root $x$ to $y=111x$. This multiplier is $-1$ modulo $14$ and $1$ modulo $22$, so it defines a bijection. Within the row at $x$, send an even neighbor $z$ to $x+y-z$ and an odd neighbor $z$ to $z+y-x$. These maps take $A$ onto $-A$ and $B$ onto $B$, respectively. Each is a polygon isometry sending $x$ to $y$, so all distances in the row match.
+
+A congruence preserves the circumcircle. Since it maps a vertex to a vertex, it acts as $z\mapsto c\pm z$. The unequal parity counts force $c$ even. A rotation would give a reflection symmetry of $S$ modulo $7$, and a reflection would give one modulo $11$. The three circular gaps are $1,2,4$ and $1,2,8$, respectively. Their distinctness rules out both symmetries.
+
+Within each set the rows are pairwise distinct. A chord determines the smaller cyclic step. Counting even steps, including zero, gives $33$ or $21$ and hence the parity of $x$. Thus we can separate the steps to $A$ and $B$ in the first set. For $p=7,11$, respectively, their squares modulo $p$ give the multiset of $(x-s)^2$ for $s\in S$, each repeated $77/p$ times. Put $t=3x-4$ and $c=3s-4\in\{-4,-1,5\}$. After dividing the multiplicities by $77/p$ and multiplying the values by nine, we obtain $(t-c)^2$. Their sum determines $t^2$ since $\sum c=0$. In $\sum(t-c)^4$ the only odd term is $-4t\sum c^3=-240t$, whose coefficient is invertible modulo both primes. Thus the row determines $x$ modulo $7$ and $11$, hence modulo $154$ together with its parity. The row bijection transfers distinctness to the second set.
+
+\clearpage
+\section{Reconstruction from a single second-round color}\label{sec:upper}
+
+\subsection{A vertex of degree one in the graph of longest cross segments}
+
+\begin{lemma}\label{lem:leaf}
+Let $A$ and $B$ be nonempty finite subsets of opposite open half-planes bounded by a line. Join $a\in A$ to $b\in B$ when $\norm{a-b}$ is maximal over $A\times B$. The resulting bipartite graph has a vertex of degree one.
+\end{lemma}
+
+\begin{proof}
+Place $A$ above the horizontal axis and $B$ below it. Let $D$ be the maximum length. Among the upper endpoints of edges of length $D$, choose a leftmost point $a$. If $a$ has degree one, we are done. Otherwise choose two neighbors $b,d$. They lie on the lower semicircle about $a$ and so have distinct abscissas. Label them so that $b_1<d_1$.
+
+If $d$ has another neighbor $c$, then $c_1>a_1$ by the choice of $a$ and the same semicircle argument at $d$. Put
+\[
+ u=a-b,\qquad v=a-d,\qquad w=c-d .
+\]
+These vectors have norm $D$ and positive second coordinate. Both $u_1$ and $w_1$ exceed $v_1$. We claim that
+\begin{equation}\label{eq:arc}
+ (u-v)\cdot(w-v)>0.
+\end{equation}
+Indeed, put $r=(v_2,-v_1)$. For $p=u$ or $p=w$, equal norms give
+\begin{align*}
+ 2(p-v)\cdot v&=-\norm{p-v}^2<0,\\
+ (p_2+v_2)(p-v)\cdot r&=(p_1-v_1)(D^2+p\cdot v)>0 .
+\end{align*}
+The second identity follows by expansion, and its last factor is $\norm{p+v}^2/2>0$. In the orthogonal basis $v,r$ both differences therefore have a negative first component and a positive second component. This proves~\eqref{eq:arc}. Expanding once more gives
+\[
+ \norm{c-b}^2=\norm{u+w-v}^2
+ =D^2+2(u-v)\cdot(w-v)>D^2,
+\]
+contradicting maximality. Hence $d$ has degree one.
+\end{proof}
+
+\noindent\textbf{Forest property.} The graph in Lemma~\ref{lem:leaf} is a forest. Suppose it contains a cycle. Restrict $A$ and $B$ to the vertices of the cycle. The maximum distance is unchanged, so every cycle edge remains and every retained vertex has degree at least two. This contradicts Lemma~\ref{lem:leaf} for the restricted sets.
+
+\subsection{Recovering positions up to reflection}
+
+Suppose that $C_X(a)=C_Y(b)$ with $a\ne\overline X$. Match equal occurrences of the pairs in~\eqref{eq:colors}. This gives a labeling $x_i,y_i$ for $1\le i\le m$ with $x_1=a$, $y_1=b$ and
+\begin{equation}\label{eq:paired}
+ R_X(x_i)=R_Y(y_i),\qquad d(a,x_i)=d(b,y_i)\quad(1\le i\le m).
+\end{equation}
+The zero mark pairs the anchors. When records repeat, this matching is provisional.
+
+We use the barycenter formula of Delle Rose et al.~\cite[Sec.~3, Lemma~3.1, Eq.~(2)]{DR} and their reduction to two mirror positions. Translate both sets to their respective centroids. Write $u_i=x_i-\overline X$, $q_i=\norm{u_i}^2$ and $S_i=\sum_j d(x_i,x_j)^2$. Since $\sum_j u_j=0$,
+\begin{equation}\label{eq:radii}
+ S_i=mq_i+\sum_j q_j,\qquad
+ q_i=\frac1m\left(S_i-\frac{1}{2m}\sum_j S_j\right).
+\end{equation}
+Thus the records determine the squared radii in their matched order. The corresponding squared radii in $Y$ are the same. In particular $q_1>0$ on both sides.
+
+Rotate the centered sets so that both anchors are at $(\sqrt{q_1},0)$. The horizontal coordinate and unsigned height of the $i$th point are
+\begin{equation}\label{eq:fold}
+ t_i=\frac{q_1+q_i-d(a,x_i)^2}{2\sqrt{q_1}},
+ \qquad h_i=\sqrt{q_i-t_i^2}.
+\end{equation}
+We call $(t_i,h_i)$ the folded position. Points on the axis are fixed. A folded position with $h_i>0$ occurs at most twice, because the input is a set. If it occurs twice, both mirror positions are occupied in each configuration. Only positions of positive height occurring once, called \emph{singletons} below, still require a choice of sign.
+
+\subsection{Resolving the signs}\label{sec:resolve}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(i)}]
+We now use the full distance rows in the second-round color. Split the singletons into those with the same sign of height in the two configurations ($I$) and those with opposite signs ($J$). If either class is empty, the sets agree up to reflection across the axis, which fixes the anchor.
+
+Assume both classes are nonempty. For two singletons the candidate squared distances are
+\begin{equation}\label{eq:LH}
+ L_{ij}=(t_i-t_j)^2+(h_i-h_j)^2,\qquad
+ H_{ij}=(t_i-t_j)^2+(h_i+h_j)^2 .
+\end{equation}
+Their difference is $4h_ih_j>0$. A pair within one class keeps its distance. A pair across the classes exchanges $L_{ij}$ and $H_{ij}$.
+
+Apply Lemma~\ref{lem:leaf} to the distinct points $(t_i,h_i)$ for $i\in I$ and $(t_j,-h_j)$ for $j\in J$. For $M=\max_{i\in I,\,j\in J}H_{ij}$ it gives an endpoint $i$ with a unique opposite neighbor $j$ at squared distance $M$, interchanging classes if necessary.
+
+In each configuration, count the occurrences of $M$ in the row of squared distances at $i$. Axis points give equal contributions. A complete mirror pair contributes the same multiset of two squared lengths regardless of the sign at $i$. The other singletons in the class of $i$ contribute equally as well. For every opposite singleton $k\ne j$, both candidate values are strictly below $M$. The remaining pair $i,j$ contributes one occurrence in precisely one configuration. The counts therefore differ by one, even if some of the common contributions are also equal to $M$. This contradicts~\eqref{eq:paired}.
+
+Thus a single reflection, if needed, aligns the sets. Match complete pairs by position, changing provisional labels as necessary. Undoing the coordinate changes gives an isometry taking $a$ to $b$. Conversely an isometry preserves~\eqref{eq:colors}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(ii)}]
+If there are at least two points, choose a point of $X$ distinct from its centroid. Its second-round color occurs in $Y$, so part~\textup{(i)} gives the conclusion. The empty and one-point cases are immediate. The converse follows from~\eqref{eq:update}.
+\end{proof}
+
+\begin{corollary}\label{cor:orbits}
+In a finite planar set, the second-round color classes are the orbits of the isometry group of the set. No later round splits a class.
+\end{corollary}
+\begin{proof}
+For a noncentral point use Theorem~\ref{thm:main}\textup{(i)} with $Y=X$. If the centroid belongs to $X$, it is the unique point of radius zero and is detected by~\eqref{eq:radii}. Isometry invariance keeps every orbit monochromatic, and each update remembers the preceding color.
+\end{proof}
+
+\clearpage
+\section{A binary reconstruction procedure}\label{sec:binary}
+
+The proof compares two realizations. We can also recover the missing signs directly from the records. Suppose we are given a realizable second-round color at a noncentral point. Use~\eqref{eq:radii} and~\eqref{eq:fold} to locate all points up to reflection. Keep the axis points and complete mirror pairs, and put the $s$ singletons above the axis provisionally.
+
+For each singleton $i$ and real number $d$, let $b_i(d)$ be the difference modulo two between the multiplicities of the squared distance $d$ in the supplied and provisional rows at $i$. Write $z_i=1$ if the singleton is reflected from its provisional position and $z_i=0$ otherwise. Reflecting just one endpoint of a pair toggles the multiplicities at both values in~\eqref{eq:LH}. Hence the required bits solve
+\begin{equation}\label{eq:bits}
+ b_i(d)=\sum_{\substack{j\ne i\\ d\in\{L_{ij},H_{ij}\}}}(z_i+z_j)
+ \qquad\text{in }\F_2 ,
+\end{equation}
+where $j$ ranges over singletons. The candidate values give at most $2s(s-1)$ indexed equations in total. All contributions from axis points and complete pairs cancel.
+
+\begin{proposition}\label{prop:rank}
+If $s>0$, the coefficient matrix of~\eqref{eq:bits} has rank $s-1$ over $\F_2$.
+\end{proposition}
+
+\begin{proof}
+The all-ones vector lies in the kernel. Suppose a vector in the kernel takes both values. Partition the singletons according to these values. Place the two classes in opposite half-planes as in Section~\ref{sec:resolve}. For $M$ the largest cross value of $H_{ij}$, no cross value of $L_{ij}$ can equal $M$. Terms within one class vanish. Thus the homogeneous equation at $d=M$ gives the parity of the degree of $i$ in the graph of longest cross segments, for every $i$. Lemma~\ref{lem:leaf} gives a vertex of degree one, a contradiction.
+\end{proof}
+
+For $s>0$, realizability guarantees a solution. The two solutions differ by global reflection. Fixing one bit leaves a unique solution, found by elimination. For $s=0$, the folded positions already specify the set. With all positions recovered, recompute the multiset of records to check a proposed input, since parity alone would not certify arbitrary multiplicities. This last comparison needs no prior choice of labels within complete pairs. The decoder assumes exact data. Section~\ref{sec:stable} studies the stability of the forward map.
+
+\paragraph{Integer implementation.}
+On the lattice of Table~\ref{tab:rows}, put $Q_i=m^2q_i$ and
+\[
+ T_i=Q_1+Q_i-m^2d(a,x_i)^2,\qquad
+ 3U_i^2=4Q_1Q_i-T_i^2,\quad U_i\ge0.
+\]
+These quantities are integers. The vector $m(x_i-\overline X)$ has integer lattice coordinates, and $T_i$ is twice its dot product with $m(a-\overline X)$. The basis spans a parallelogram of area $\sqrt3/2$, so $U_i$ is the absolute value of the determinant of the two coordinate vectors. Thus, with the recovered signs, the squared distance of two points is
+\[
+ \frac{(T_i-T_j)^2+3\bigl((-1)^{z_i}U_i-(-1)^{z_j}U_j\bigr)^2}{4m^2 Q_1}.
+\]
+For complete mirror pairs the two bits are assigned opposite values. For points on the axis, either bit works. This gives an exact check of the reconstruction. It does not decide lattice membership for arbitrary inputs.
+
+\clearpage
+\section{Stability of the second-round data}\label{sec:stable}
+
+\subsection{Matching marked rows}
+
+Fix the cardinality $m$. For two multisets of the same size in a metric space, let $B$ be the minimum, over bijections of occurrences, of the largest matched distance. Set $B(\varnothing,\varnothing)=0$. Composing bijections gives the triangle inequality. We use ordinary lengths throughout this section. Write $r_i$ for the sorted distance row at $x_i$, including zero. For an anchor $a\in X$ put
+\[
+ P_a(X)=\HH{(d(a,x_i),r_i):1\le i\le m},\qquad
+ \rho((u,r),(v,s))=\max\{|u-v|,\|r-s\|_\infty\}.
+\]
+First compare $P_a(X)$ and $P_b(Y)$ by $B$ with cost $\rho$. Then use these distances as costs for matching the multisets of all $P_a(X)$ and $P_b(Y)$ by $B$. Denote the result by $B_2(X,Y)$. The inner bijection may depend on the anchor pair. The unique record with first entry zero identifies the anchor row, so $B_2=0$ means equality of the second-round outputs. By Theorem~\ref{thm:main}\textup{(ii)}, $B_2$ is a metric on congruence classes.
+
+Kurlin (arXiv:2303.14161v2, \href{https://arxiv.org/pdf/2303.14161v2\#page=16}{Definitions~4.5} and~\href{https://arxiv.org/pdf/2303.14161v2\#page=18}{4.7}) uses nested bottleneck matchings for relative and simplexwise distance distributions. His \href{https://arxiv.org/pdf/2303.14161v2\#page=19}{Theorem~4.9} bounds the change of a simplexwise distribution by $2\delta$ when each point moves by at most $\delta$. At order one the distribution stores ordinary distance rows. In $P_a$, each distance $d(a,x_i)$ is paired with the entire row $r_i$. The two sets in Table~\ref{tab:rows} agree at order one yet have positive $B_2$. For a first-round estimate in earth mover's distance see Widdowson and Kurlin~\cite[Theorem~4.2 in arXiv v4]{WK}.
+
+\subsection{A sharp forward bound and failure of a Lipschitz inverse}
+
+Moving each point by at most $\delta$ while keeping the points distinct gives $B_2(X,X')\le 2\delta$ for the resulting set $X'$. Indeed, each length changes by at most $2\delta$. Sorting preserves this bound since the $k$ smallest old entries have partners no larger than the old $k$th entry plus $2\delta$, and conversely. Use the original point matching at both levels. The factor $2$ is sharp. Move the two endpoints of a segment outwards by $\delta$ each. Every row's last entry increases by $2\delta$, whatever the matching.
+
+For $m\ge1$ let $D(X,Y)=\inf_{g,\pi}\max_i\norm{g(x_i)-y_{\pi(i)}}$, where $g$ ranges over plane isometries and $\pi$ over permutations. Even for three points there is no constant $C$ with $D\le C B_2$. For $0<\varepsilon<1$ take
+\[
+ X=\{(-1,0),(0,0),(1,0)\},\qquad
+ Y_\varepsilon=\{(-1,0),(0,\varepsilon),(1,0)\}.
+\]
+Then $B_2(X,Y_\varepsilon)=\sqrt{1+\varepsilon^2}-1$. Matching by index gives the upper bound, and the second entry of every sorted row increases by exactly this amount.
+
+The optimal alignment error is $D(X,Y_\varepsilon)=\varepsilon/2$. Translation upwards by $\varepsilon/2$ suffices. If the maximum error is $\eta$, the point matched to the midpoint of $X$ lies within $2\eta$ of the midpoint of the other two target points, by the triangle inequality. This deviation is $\varepsilon$ at the raised point and at least $3/2$ at either endpoint by the horizontal coordinates. Thus $2\eta\ge\varepsilon$ and
+\[
+ \frac{D(X,Y_\varepsilon)}{B_2(X,Y_\varepsilon)}
+ =\frac{\sqrt{1+\varepsilon^2}+1}{2\varepsilon}\longrightarrow\infty
+ \qquad(\varepsilon\downarrow0).
+\]
+For a related obstruction comparing Procrustes matching with distance matrices, see Sverdlov, Rosen and Dym (\href{https://arxiv.org/pdf/2511.11735v1\#page=8}{arXiv:2511.11735v1}, Theorem~2.4).
+
+\clearpage
+\subsection{Exact separation of the ten-point sets}\label{sec:sep}
+
+For the upper bound we choose an inner matching for each anchor pair. The lower bound must hold for every such choice.
+
+\begin{proposition}\label{prop:gap}
+For the two sets in Table~\ref{tab:rows},
+\[
+ B_2(X,Y)=\sqrt{13}-\sqrt7=:\Delta .
+\]
+\end{proposition}
+\begin{proof}
+Match anchors by index. At anchor $a$, match $X_i$ to $Y_{\pi_a(i)}$ using the permutation in Table~\ref{tab:swaps}.
+\begin{table}[!htbp]
+\centering
+\caption{Inner matchings in disjoint cycles and their largest row discrepancies in ordinary lengths}\label{tab:swaps}
+\smallskip
+\renewcommand{\arraystretch}{1.12}
+$\begin{array}{clc}
+ \toprule
+ a & \pi_a & \max_i \|r_i^X-r_{\pi_a(i)}^Y\|_\infty\\
+ \midrule
+ 0 & (4\,5)(8\,9) & \Delta\\
+ 1 & (3\,5)(6\,7) & \Delta\\
+ 2 & (3\,4)(6\,7)(8\,9) & \Delta\\
+ 3,6,7 & (1\,2) & \sqrt7-\sqrt3\\
+ 4,8,9 & (0\,2) & \sqrt3-1\\
+ 5 & (0\,1) & \sqrt7-2\\
+ \bottomrule
+\end{array}$
+\end{table}
+
+\noindent The coordinates give $d(X_a,X_i)=d(Y_a,Y_{\pi_a(i)})$ in each case. The last column of Table~\ref{tab:swaps} follows by taking square roots in Table~\ref{tab:rows}. For example, after removing the zero, the sixth entries of rows 8 and 9 are $13$ and $7$ before taking square roots. They give the largest change for this transposition. Every displayed cost is at most $\Delta$.
+
+For the reverse bound, suppose that $X_1$ can be matched to $Y_b$ at cost strictly below $\Delta$. Let $J_i$ be the set of indices $j$ with $\|r_i^X-r_j^Y\|_\infty<\Delta$. Comparing the rows in Table~\ref{tab:rows} gives
+\[
+ J_6=\{6\},\quad J_8=\{0,2,8\},\quad
+ J_0\cup J_2\cup J_8\cup J_9=\{0,1,2,8,9\}.
+\]
+Since $d(X_1,X_6)=1$ and $\Delta<1$, the forced match of row 6 requires $0<d(Y_b,Y_6)<2$. This leaves only $b=2$ or $b=9$.
+
+If $b=2$, the anchor distances of rows $0,2,8,9$ are $3,3,\sqrt7,\sqrt7$. Target indices $2,9$ have anchor distances $0,1$. Removing them from the union above leaves only three places for four rows.
+
+If $b=9$, the three indices in $J_8$ have distances $\sqrt{13},1,4$ to $Y_9$. Each differs from $d(X_1,X_8)=\sqrt7$ by at least $\Delta$, with equality for the first. Thus row 8 has no possible match. Both cases are impossible.
+\end{proof}
+
+If both sets are perturbed independently by at most $\delta$ per point, the triangle inequality and the forward bound give
+\[
+ B_2(X',Y')\ge\Delta-4\delta .
+\]
+Hence $\delta<(\sqrt{13}-\sqrt7)/4$ guarantees separation for this pair. We make no claim that this sufficient tolerance is optimal.
+
+\clearpage
+\section{Formal verification and reproducibility}\label{sec:lean}
+
+Online Resource~1 includes two Lean~4 projects~\cite{Lean}, both comparison reports, a verification guide and the scripts for reproducing the checks. Each target uses Euclidean distances on injectively indexed configurations in $\R^2$.
+
+\paragraph{One round.}
+The type of \code{wk52_counterexample} asserts the existence of two injective configurations on ten indices with a permutation $\pi$ of row roots. For each $i$, it supplies a permutation $\tau_i$ satisfying $\tau_i(i)=\pi(i)$ and
+\[
+ d(X_i,X_j)=d(Y_{\pi(i)},Y_{\tau_i(j)})\quad\text{for every }j .
+\]
+It excludes a single permutation preserving all pairwise distances. The proof uses the coordinates in Table~\ref{tab:rows}. Integrality of the squared lengths and pairwise distinctness of the rows follow from the table and are separate from the existential claim. Removing each matched zero and grouping equal rows gives the weighted PDD interpretation in Section~\ref{sec:statement}.
+
+\paragraph{Two rounds.}
+The declarations \code{wl2_pointed} and \code{wl2_complete} establish the forward implications of Theorem~\ref{thm:main}\textup{(i)} and \textup{(ii)} in terms of a single distance-preserving permutation. The first also specifies the image of the chosen point. To avoid division by a length, the formal proof uses the coordinates $(u\cdot p,\det(u,p))$ for a centered point $p$ and a nonzero centered anchor $u$. Squared distances are multiplied throughout by the same positive factor $\norm{u}^2$. Lemma~\ref{lem:leaf} appears as \code{WL.leaf}, and \code{WL.no_leaf} implements the multiplicity contradiction.
+
+\paragraph{Scope of the checks.}
+Both projects use Lean and Mathlib 4.37.1. Comparator accepted all three targets in separate source builds using \code{lake comparator --paranoid --json}. Each run checked the types against the reference statements and the allowed axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The solution modules do not import the reference placeholders. The extension to ambient isometries, converses, larger family, circular example, forest property, orbit corollary, binary decoder and stability results have separate proofs in this article. The three formal targets do not cover them.
+
+\paragraph{Computational examples.}
+Online Resource~1 implements the algorithm of Section~\ref{sec:binary} on the triangular lattice using integer arithmetic. Given only the marked rows, the program recovered all 20 pointed inputs from Table~\ref{tab:rows}. It also recovered all 2,268 noncentral pointed inputs obtained from the 512 subsets of $\{-1,0,1\}^2$ in lattice coordinates. In each case the check recomputed every marked row including multiplicities. For Proposition~\ref{prop:gap} the verifier checks the displayed permutations and tests both strict and non-strict thresholds by independent matching. The comparisons use integer bounds for square roots.
+
+\paragraph{Additional checks.}
+A private AI-assisted review compared the Lean statements with~\eqref{eq:colors}, examined the proofs outside Lean and checked the references. A second review in the same AI session recomputed the gap in Proposition~\ref{prop:gap} and suggested three observations incorporated here. These are the forest property following Lemma~\ref{lem:leaf}, the two-point example showing sharpness and the three-point example ruling out a Lipschitz inverse in Section~\ref{sec:stable}.
+
+\clearpage
+\section*{Statements and Declarations}
+
+\paragraph{Author contributions.}
+The author directed the research, helped formulate the questions, initiated the literature search and chose to formalize both bounds. He read and discussed the work, requested full verification from clean source builds and initiated the additional review described in Section~\ref{sec:lean}.
+
+\paragraph{Use of artificial intelligence.}
+OpenAI's ChatGPT and Codex contributed to the literature review, the search for examples, the development and simplification of proofs, the Lean formalization, computational tests, and the drafting and revision of the manuscript. The author takes responsibility for the mathematical claims, attribution and text.
+
+\paragraph{Funding.} This research received no external funding.
+\paragraph{Competing interests.} The author declares no competing interests.
+\paragraph{Data and code availability.} All coordinates needed for the counterexample appear in Table~\ref{tab:rows}. The code and verification records accompany this article as Online Resource~1.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{.6em}
+\bibitem{WK}
+Widdowson, D.E., Kurlin, V.A.:
+Pointwise distance distributions for detecting near-duplicates in large materials databases.
+SIAM J. Appl. Math. \textbf{86}, 898--918 (2026).
+\doi{10.1137/25M1736657}
+
+\bibitem{DC}
+Domina, M., Ceriotti, M.:
+Using large language models to probe the limits of atom-centered structural descriptors.
+J. Chem. Phys. \textbf{165}, 144108 (2026).
+\doi{10.1063/5.0354408}
+
+\bibitem{DR}
+Delle Rose, V., Kozachinskiy, A., Rojas, C., Petrache, M., Barcel\'o, P.:
+Three iterations of $(d-1)$-WL test distinguish non isometric clouds of $d$-dimensional points.
+Adv. Neural Inf. Process. Syst. \textbf{36} (2023).
+\doi{10.52202/075280-0419}
+
+\bibitem{Hordan}
+Hordan, S., Amir, T., Gortler, S.J., Dym, N.:
+Complete neural networks for complete Euclidean graphs.
+Proc. AAAI Conf. Artif. Intell. \textbf{38}, 12482--12490 (2024).
+\doi{10.1609/aaai.v38i11.29141}
+
+\bibitem{Lean}
+de Moura, L., Ullrich, S.:
+The Lean 4 theorem prover and programming language.
+In: Platzer, A., Sutcliffe, G. (eds.) Automated Deduction -- CADE 28.
+Lecture Notes in Computer Science, vol.~12699, pp.~625--635. Springer, Cham (2021).
+\doi{10.1007/978-3-030-79876-5_37}
+\end{thebibliography}
+\end{document}

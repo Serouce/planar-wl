@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 396" width="900" height="396" role="img" aria-labelledby="title desc">
+  <title id="title">Matching distance rows, different planar configurations</title>
+  <desc id="desc">Each point has the same distance row as the point with the same label in the other set. The dashed segment from point 1 to point 3 has squared length 3 in X and 21 in Y. Solid edges have unit length.</desc>
+  <rect width="900" height="396" rx="12" fill="#f6f8fa"/>
+  <path d="M450 25V371" stroke="#ced7df"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <g id="set-X">
+      <text x="225" y="35" font-size="19" fill="#162d43" font-weight="600">Set X</text>
+      <line x1="185.25" y1="301.80" x2="238.25" y2="301.80" stroke="#647b8e" stroke-width="3"/>
+      <line x1="264.75" y1="164.10" x2="344.25" y2="210.00" stroke="#ac3e19" stroke-width="3" stroke-dasharray="6 5"/>
+      <line x1="264.75" y1="164.10" x2="238.25" y2="210.00" stroke="#647b8e" stroke-width="3"/>
+      <line x1="105.75" y1="164.10" x2="132.25" y2="210.00" stroke="#647b8e" stroke-width="3"/>
+      <line x1="105.75" y1="164.10" x2="132.25" y2="118.20" stroke="#647b8e" stroke-width="3"/>
+      <line x1="105.75" y1="72.30" x2="132.25" y2="118.20" stroke="#647b8e" stroke-width="3"/>
+      <circle cx="185.25" cy="301.80" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="185.25" y="307.50" font-size="16" font-weight="600" fill="#19354e">0</text>
+      <circle cx="264.75" cy="164.10" r="15" fill="#aa3913" stroke="#aa3913" stroke-width="2"/>
+      <text x="264.75" y="169.80" font-size="16" font-weight="600" fill="#ffffff">1</text>
+      <circle cx="105.75" cy="164.10" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="105.75" y="169.80" font-size="16" font-weight="600" fill="#19354e">2</text>
+      <circle cx="344.25" cy="210.00" r="15" fill="#aa3913" stroke="#aa3913" stroke-width="2"/>
+      <text x="344.25" y="215.70" font-size="16" font-weight="600" fill="#ffffff">3</text>
+      <circle cx="105.75" cy="72.30" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="105.75" y="78.00" font-size="16" font-weight="600" fill="#19354e">4</text>
+      <circle cx="105.75" cy="347.70" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="105.75" y="353.40" font-size="16" font-weight="600" fill="#19354e">5</text>
+      <circle cx="238.25" cy="210.00" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="238.25" y="215.70" font-size="16" font-weight="600" fill="#19354e">6</text>
+      <circle cx="132.25" cy="210.00" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="132.25" y="215.70" font-size="16" font-weight="600" fill="#19354e">7</text>
+      <circle cx="132.25" cy="118.20" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="132.25" y="123.90" font-size="16" font-weight="600" fill="#19354e">8</text>
+      <circle cx="238.25" cy="301.80" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="238.25" y="307.50" font-size="16" font-weight="600" fill="#19354e">9</text>
+      <text x="225" y="382" fill="#932f0f" font-size="18" font-weight="600">d²(1, 3) = 3</text>
+    </g>
+    <g id="set-Y">
+      <text x="675" y="35" font-size="19" fill="#162d43" font-weight="600">Set Y</text>
+      <line x1="714.75" y1="301.80" x2="767.75" y2="301.80" stroke="#647b8e" stroke-width="3"/>
+      <line x1="794.25" y1="164.10" x2="555.75" y2="210.00" stroke="#ac3e19" stroke-width="3" stroke-dasharray="6 5"/>
+      <line x1="794.25" y1="164.10" x2="767.75" y2="210.00" stroke="#647b8e" stroke-width="3"/>
+      <line x1="635.25" y1="164.10" x2="661.75" y2="210.00" stroke="#647b8e" stroke-width="3"/>
+      <line x1="635.25" y1="164.10" x2="661.75" y2="118.20" stroke="#647b8e" stroke-width="3"/>
+      <line x1="794.25" y1="347.70" x2="767.75" y2="301.80" stroke="#647b8e" stroke-width="3"/>
+      <circle cx="714.75" cy="301.80" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="714.75" y="307.50" font-size="16" font-weight="600" fill="#19354e">0</text>
+      <circle cx="794.25" cy="164.10" r="15" fill="#aa3913" stroke="#aa3913" stroke-width="2"/>
+      <text x="794.25" y="169.80" font-size="16" font-weight="600" fill="#ffffff">1</text>
+      <circle cx="635.25" cy="164.10" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="635.25" y="169.80" font-size="16" font-weight="600" fill="#19354e">2</text>
+      <circle cx="555.75" cy="210.00" r="15" fill="#aa3913" stroke="#aa3913" stroke-width="2"/>
+      <text x="555.75" y="215.70" font-size="16" font-weight="600" fill="#ffffff">3</text>
+      <circle cx="794.25" cy="347.70" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="794.25" y="353.40" font-size="16" font-weight="600" fill="#19354e">4</text>
+      <circle cx="794.25" cy="72.30" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="794.25" y="78.00" font-size="16" font-weight="600" fill="#19354e">5</text>
+      <circle cx="661.75" cy="210.00" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="661.75" y="215.70" font-size="16" font-weight="600" fill="#19354e">6</text>
+      <circle cx="767.75" cy="210.00" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="767.75" y="215.70" font-size="16" font-weight="600" fill="#19354e">7</text>
+      <circle cx="767.75" cy="301.80" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="767.75" y="307.50" font-size="16" font-weight="600" fill="#19354e">8</text>
+      <circle cx="661.75" cy="118.20" r="15" fill="#ffffff" stroke="#294963" stroke-width="2"/>
+      <text x="661.75" y="123.90" font-size="16" font-weight="600" fill="#19354e">9</text>
+      <text x="675" y="382" fill="#932f0f" font-size="18" font-weight="600">d²(1, 3) = 21</text>
+    </g>
+  </g>
+</svg>

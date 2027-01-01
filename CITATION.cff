@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite the preprint below when using these formal proofs, examples or verification scripts."
+type: software
+title: "Planar geometric color refinement: Lean proofs and verification scripts"
+authors:
+  - family-names: "Katiyev"
+    given-names: "Said"
+    orcid: "https://orcid.org/0009-0002-5352-0993"
+    affiliation: "Independent researcher"
+version: "1.0"
+repository-code: "https://github.com/Serouce/planar-wl"
+license: MIT
+preferred-citation:
+  type: generic
+  title: "Two rounds of geometric color refinement determine every finite planar point set"
+  authors:
+    - family-names: "Katiyev"
+      given-names: "Said"
+      orcid: "https://orcid.org/0009-0002-5352-0993"
+  year: 2027
+  version: "1.0"
+  publisher:
+    name: "Zenodo"
+  notes: "Preprint"
+  doi: "10.5281/zenodo.25872148"
+  url: "https://doi.org/10.5281/zenodo.25872148"
+  license: CC-BY-4.0

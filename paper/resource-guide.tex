@@ -1,0 +1,45 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=18mm,bottom=18mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref,microtype}
+\hypersetup{pdfauthor={Said Katiyev},pdftitle={Online Resource 1. Verification guide},hidelinks}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+{\small\scshape Online Resource 1\hfill Verification guide\par}
+\smallskip\hrule\medskip
+{\Large\bfseries Two rounds of geometric color refinement determine every finite planar point set\par}
+\smallskip
+
+\section*{Scope of verification}
+The directories \code{one} and \code{two} contain separate Lean projects. Each \code{project/Challenge.lean} states its targets using placeholders. The corresponding \code{project/Solution.lean} gives the proofs without importing the challenge. The reference to page 25 in the first project concerns an earlier note. The coordinates are those of Table~1.
+
+\begin{tabular}{@{}llp{.49\linewidth}@{}}
+\toprule
+Directory & Declaration & Interpretation in the article\\
+\midrule
+\code{one} & \code{wk52_counterexample} & Existence of the ten-point obstruction\\
+\code{two} & \code{wl2_pointed} & Theorem 1(i), sufficiency at a noncentral point\\
+\code{two} & \code{wl2_complete} & Theorem 1(ii), sufficiency for finite sets\\
+\bottomrule
+\end{tabular}
+
+Both reports record sandboxed comparisons from source. All six kernels accepted both runs. Each \code{input.sha256} lists the source files for that run. The formal conclusions concern permutations preserving all pairwise distances. Section~2 explains how to extend these maps to the plane. The paper separately treats the witness properties, larger family, circular example, orbits, decoder and stability. The forest property after Lemma~2 and the two examples in Section~6.2 are proved in the article. They lie outside the scope of the Lean projects and the script below.
+
+\section*{Check the data without Lean}
+Run the following command in the extracted resource directory with Python 3.9 or later. Only the standard library is required.
+\begin{verbatim}
+python3 -I -S -B verify.py
+\end{verbatim}
+The script checks both reports, their input manifests, the ten rows, the unit edges, sizes 10 through 100 in the family and all 54 distinct rows in each circular example. It runs \code{decode.py} on 20 noncentral records of the two ten-point sets and 2,268 records from the 512 subsets of a three-by-three lattice grid. It recomputes all decoded records.
+
+For Proposition~5 the script verifies the upper bound for every listed permutation and the exclusions for anchor $X_1$. A second calculation tests both matching levels with thresholds $<\sqrt{13}-\sqrt7$ and $\le\sqrt{13}-\sqrt7$. Integer square-root bounds suffice. Only the latter test admits a matching. The final line starts with \code{PASS}.
+
+\section*{Repeat the formal checks}
+Use an unprivileged Linux or WSL2 account with Elan, Lean 4.37.1, Git and bubblewrap. The manifests pin Mathlib. Network access and several gigabytes of free space are needed. From this directory run
+\begin{verbatim}
+bash reproduce.sh
+\end{verbatim}
+The script creates two build directories under your Linux home directory and prints their location. Keep the JSON reports. Check that each run ends with \code{accepted}, that the seven build and comparison stages succeeded, and that all six kernel verdicts are \code{success}. The expected logical axioms are \code{propext}, \code{Quot.sound} and \code{Classical.choice}. The interpretation of the targets requires human review.
+\end{document}
